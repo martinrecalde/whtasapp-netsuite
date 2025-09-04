@@ -3,8 +3,7 @@
 const axios = require('axios');
 const OAuth = require('oauth-1.0a');
 const crypto = require('crypto');
-const { URL } = require('url'); // Importamos el módulo URL nativo de Node.js
-
+const { URL } = require('url');
 
 const oauth = OAuth({
     consumer: {
@@ -25,58 +24,159 @@ const token = {
     secret: process.env.NETSUITE_TOKEN_SECRET
 };
 
+const createOpportunity = async (opportunityData) => {
+    try {
+        console.log('=== CREATING OPPORTUNITY IN NETSUITE ===');
+        // 1. Construir la URL completa
+        const fullUrl = new URL(process.env.NETSUITE_RESTLET_URL_OPPORTUNITY);
+        
+        // 2. Preparar los datos de la petición para OAuth
+        const request_data = {
+            url: fullUrl.toString(),
+            method: 'POST',
+        };
 
+        // 3. Generar la autorización OAuth (sin manipulación manual)
+        const oauthData = oauth.authorize(request_data, token);
+        
+        // 4. Crear el header de autorización correcto
+        const authHeader = oauth.toHeader(oauthData);
+        
+        // 5. Agregar el realm al final del header de autorización
+        authHeader.Authorization += `,realm="${process.env.NETSUITE_ACCOUNT_ID}"`;
+
+        // Debug logs
+        console.log('=== DEBUG INFO ===');
+        console.log('URL:', fullUrl.toString());
+        console.log('OAuth Data:', oauthData);
+        console.log('Authorization Header:', authHeader.Authorization);
+        console.log('Timestamp:', new Date(oauthData.oauth_timestamp * 1000).toISOString());
+        console.log('==================');
+
+        // 6. Realizar la petición
+        const response = await axios({
+            method: 'POST',
+            url: fullUrl.toString(),
+            data: opportunityData,
+            headers: {
+                ...authHeader,
+                'Content-Type': 'application/json',
+                'User-Agent': 'Node.js NetSuite Integration'
+            },
+            timeout: 30000 // 30 segundos de timeout
+        });
+
+        // 7. Retornar la respuesta (sin JSON.parse ya que response.data ya es un objeto)
+        return response.data;
+
+    } catch (error) {
+        console.error('=== ERROR DETAILS ===');
+        console.error('Error message:', error.message);
+        
+        if (error.response) {
+            console.error('Status:', error.response.status);
+            console.error('Status Text:', error.response.statusText);
+            console.error('Headers:', error.response.headers);
+            console.error('Data:', error.response.data);
+        }
+        
+        if (error.request) {
+            console.error('Request:', error.request);
+        }
+        
+        console.error('=====================');
+        
+        throw new Error(`Fallo la creación de la oportunidad en NetSuite: ${error.message}`);
+    }
+}
 
 const createProspect = async (prospectData) => {
-
-    // --- INICIO DE LA CORRECCIÓN DEFINITIVA ---
-
-    // 1. Parseamos la URL completa del .env para separar sus componentes
-    const fullUrl = new URL(process.env.NETSUITE_RESTLET_URL_PROSPECT);
-
-    // 2. Obtenemos la URL base (sin parámetros de consulta)
-    const baseUrl = fullUrl.origin + fullUrl.pathname;
-
-    // 3. Extraemos los parámetros de la URL (?script=...&deploy=...) a un objeto
-    const queryParams = Object.fromEntries(fullUrl.searchParams.entries());
-
-    // 4. Preparamos los datos para la firma.
-    //    Le damos a la librería la URL base y los parámetros por separado.
-    const request_data = {
-        url: fullUrl.toString(),
-        method: 'POST',
-    };
-    const oauthData = oauth.authorize(request_data, token);
-    let header = oauth.toHeader(oauthData);
-    // El resto del código para generar la cabecera es el mismo que ya corregimos
-    const encodedSig = oauth.percentEncode(oauthData.oauth_signature);
-    header.Authorization = header.Authorization.replace(encodedSig, oauthData.oauth_signature);
-
-    // Agregar realm
-    header.Authorization += `,realm="${process.env.NETSUITE_ACCOUNT_ID}"`;
-
-    // --- FIN DE LA CORRECCIÓN DEFINITIVA ---
-
-    console.log('Final Authorization Header:', header.Authorization);
-    console.log('URL de la Petición:', fullUrl.href);
-
     try {
+        // 1. Construir la URL completa
+        const fullUrl = new URL(process.env.NETSUITE_RESTLET_URL_PROSPECT);
+        
+        // 2. Preparar los datos de la petición para OAuth
+        const request_data = {
+            url: fullUrl.toString(),
+            method: 'POST',
+        };
+
+        // 3. Generar la autorización OAuth (sin manipulación manual)
+        const oauthData = oauth.authorize(request_data, token);
+        
+        // 4. Crear el header de autorización correcto
+        const authHeader = oauth.toHeader(oauthData);
+        
+        // 5. Agregar el realm al final del header de autorización
+        authHeader.Authorization += `,realm="${process.env.NETSUITE_ACCOUNT_ID}"`;
+
+        // Debug logs
+        console.log('=== DEBUG INFO ===');
+        console.log('URL:', fullUrl.toString());
+        console.log('OAuth Data:', oauthData);
+        console.log('Authorization Header:', authHeader.Authorization);
+        console.log('Timestamp:', new Date(oauthData.oauth_timestamp * 1000).toISOString());
+        console.log('==================');
+
+        // 6. Realizar la petición
         const response = await axios({
             method: 'POST',
             url: fullUrl.toString(),
             data: prospectData,
             headers: {
-                ...header,
-                'Content-Type': 'application/json'
-            }
+                ...authHeader,
+                'Content-Type': 'application/json',
+                'User-Agent': 'Node.js NetSuite Integration'
+            },
+            timeout: 30000 // 30 segundos de timeout
         });
 
-        return JSON.parse(response.data);
+        // 7. Retornar la respuesta (sin JSON.parse ya que response.data ya es un objeto)
+        return response.data;
 
     } catch (error) {
-        console.error('Error al llamar al RESTlet de NetSuite:', error.response ? error.response.data : error.message);
-        throw new Error('Fallo la creación del prospecto en NetSuite.');
+        console.error('=== ERROR DETAILS ===');
+        console.error('Error message:', error.message);
+        
+        if (error.response) {
+            console.error('Status:', error.response.status);
+            console.error('Status Text:', error.response.statusText);
+            console.error('Headers:', error.response.headers);
+            console.error('Data:', error.response.data);
+        }
+        
+        if (error.request) {
+            console.error('Request:', error.request);
+        }
+        
+        console.error('=====================');
+        
+        throw new Error(`Fallo la creación del prospecto en NetSuite: ${error.message}`);
     }
 };
 
-module.exports = { createProspect };
+// Función auxiliar para verificar la configuración
+const verifyConfig = () => {
+    const requiredEnvVars = [
+        'NETSUITE_CONSUMER_KEY',
+        'NETSUITE_CONSUMER_SECRET',
+        'NETSUITE_TOKEN_ID',
+        'NETSUITE_TOKEN_SECRET',
+        'NETSUITE_ACCOUNT_ID',
+        'NETSUITE_RESTLET_URL_PROSPECT'
+    ];
+
+    const missing = requiredEnvVars.filter(envVar => !process.env[envVar]);
+    
+    if (missing.length > 0) {
+        throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+    }
+
+    console.log('✅ All required environment variables are present');
+};
+
+module.exports = { 
+    createProspect,
+    verifyConfig,
+    createOpportunity
+};

@@ -2,9 +2,23 @@
 require('dotenv').config(); // Carga las variables de entorno del archivo .env
 const express = require('express');
 const connectDB = require('./config/db');
+const cron = require('node-cron');
 
 // 2. Conectar a la base de datos
 connectDB();
+
+cron.schedule('*/30 * * * *', async () => {
+    console.log('🧹 Ejecutando limpieza de sesiones...');
+    try {
+        const sessionService = require('./services/sessionService');
+        const count = await sessionService.cleanExpiredSessions();
+        console.log(`✅ ${count} sesiones expiradas eliminadas`);
+    } catch (error) {
+        console.error('❌ Error limpiando sesiones:', error);
+    }
+});
+
+console.log('✅ Sistema de oportunidades B2C activado');
 
 // 3. Inicializar la aplicación Express
 const app = express();

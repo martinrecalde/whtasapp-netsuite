@@ -23,29 +23,47 @@ define(['N/record', 'N/log'], function (record, log) {
                 isDynamic: true
             });
 
+            const partesDelNombre = request.nombre.split(' ');
+            const nombreSplit = partesDelNombre[0];
+            const apellido = partesDelNombre[1];
+
             // 3. Asignar valores desde el request a los campos del registro
             // Asumimos que el request enviará estos campos.
             // 'companyname' es obligatorio en NetSuite.
             prospectRecord.setValue({
+                fieldId: 'isperson',
+                value: 'T' // Usamos el nombre si no viene la compañía
+            });
+            prospectRecord.setValue({
                 fieldId: 'companyname',
-                value: request.companyname || request.firstname // Usamos el nombre si no viene la compañía
+                value: request.nombre // Usamos el nombre si no viene la compañía
             });
 
             prospectRecord.setValue({
                 fieldId: 'firstname',
-                value: request.firstname || ''
+                value: nombreSplit || ''
             });
-            
+
             prospectRecord.setValue({
                 fieldId: 'lastname',
-                value: request.lastname || '.' // Apellido es a veces requerido, un punto es un buen default
+                value: apellido || '.' // Apellido es a veces requerido, un punto es un buen default
             });
 
             prospectRecord.setValue({
                 fieldId: 'phone',
-                value: request.phone || ''
+                value: request.telefono || ''
             });
-            
+
+            prospectRecord.setValue({
+                fieldId: 'subsidiary',
+                value: 2 // Cambiar según tu configuración de subsidiaria
+            });
+
+            prospectRecord.setValue({
+                fieldId: 'comments',
+                value: request.intencion // Cambiar según tu configuración de subsidiaria
+            });
+
             // Puedes agregar más campos que necesites aquí, por ejemplo:
             // prospectRecord.setValue({ fieldId: 'email', value: request.email });
             // prospectRecord.setValue({ fieldId: 'comments', value: 'Prospecto creado desde WhatsApp' });

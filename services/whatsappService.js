@@ -5,7 +5,7 @@ const sendTextMessage = async (to, text) => {
     if (recipientNumber.startsWith('549')) {
         recipientNumber = '54' + recipientNumber.substring(3);
     }
-    const url = `https://graph.facebook.com/v15.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+    const url = `https://graph.facebook.com/v22.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
     const data = {
         messaging_product: 'whatsapp',
         to: recipientNumber,
@@ -15,7 +15,7 @@ const sendTextMessage = async (to, text) => {
         }
     };
     const headers = {
-        'Authorization': `Bearer ${process.env.WHATSAPP_TOKEN}`,
+        'Authorization': `Bearer ${process.env.WHATSAPP_TOKEN}`, //Bearer ${process.env.WHATSAPP_TOKEN}
         'Content-Type': 'application/json'
     };
 

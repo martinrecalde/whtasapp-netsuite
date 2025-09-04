@@ -19,12 +19,9 @@ const verifyWebhook = (req, res) => {
 
 // Para recibir los mensajes
 const receiveMessage = async (req, res) => {
-    console.log(`recibi mensaje`);
     const body = req.body;
-    console.log(`body al recibir mensaje${body}`);
 
     // Imprimir el mensaje entrante para depuración
-    console.log(JSON.stringify(body, null, 2));
 
     try {
         // Guardar el log en MongoDB
